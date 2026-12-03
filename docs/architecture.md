@@ -54,15 +54,15 @@ Les badges, les séries et les graphiques ne sont pas stockés : ils sont recalc
 ## 3. Les écrans (8)
 
 1. **Questionnaire** — premier lancement. Une question par écran, barre de progression, 25 questions au plus. Sortie : niveau, VDOT estimé, volume de départ, jours possibles. Une blessure récente ou un signal de santé affiche le conseil de consulter.
-2. **Aujourd'hui** — écran d'ouverture. La séance du jour, son conseil, la série en cours, le dernier badge. Un bouton : « Commencer ».
-3. **Séance** — déroulé étape par étape, en très gros caractères et fort contraste : durée ou distance, allure, compte à rebours, étape suivante.
-4. **Ressenti** — en fin de séance : curseur de 1 à 10 avec la description de chaque niveau, puis les badges gagnés.
+2. **Aujourd'hui** — écran d'ouverture. La séance du jour, son détail, son conseil, la série en cours, le dernier badge. Un bouton : « J'ai fait ma séance ».
+3. **Saisie de la séance** — après la course, en gros caractères et fort contraste : distance et durée (préremplies avec le prévu), ressenti de 1 à 10 avec la description de chaque niveau. Pas de chrono pendant la course.
+4. **Bravo** — les badges gagnés et la série en cours.
 5. **Plan** — l'objectif, le temps réaliste, les semaines par phase (foncier, spécifique, affûtage), la proposition de réajustement quand le réalisé s'écarte du prévu.
 6. **Journal** — import des fichiers .fit, saisie manuelle, liste des séances avec le prévu en regard.
 7. **Tableau de bord** — 6 graphiques : volume, charge, répartition des intensités, RPE prévu et réalisé, évolution du VDOT, régularité. Export CSV et PDF.
 8. **Profil** — réponses modifiables, nouvelle évaluation, allures, zones, badges, sauvegarde, sources.
 
-Chemin le plus court vers la séance du jour : ouvrir l'appli (elle s'ouvre sur « Aujourd'hui »), toucher « Commencer ». Une touche.
+Chemin le plus court vers la séance du jour : ouvrir l'appli, elle s'ouvre dessus. Pour la remplir après la course : une touche, « J'ai fait ma séance ».
 
 ## 4. Points à valider
 

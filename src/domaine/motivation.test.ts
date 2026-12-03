@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { type ContexteConseil, conseilPour, contexteDe } from './conseils'
-import { etapesDe } from './deroule'
 import type { Activite, Objectif, Profil } from './modele'
 import { ECHELLE_RPE, calculerBadges, meilleureSerie, nouveauxBadges, palierActuel, serieEnCours } from './motivation'
 import { genererPlan } from './plan'
-import { calculerAllures } from './vdot'
 
 const profil: Profil = {
   id: 'moi',
@@ -23,57 +21,12 @@ const profil: Profil = {
 }
 const objectif: Objectif = { id: 'o', version: 2, type: 'route', nom: '10 km', distanceM: 10000, date: '2027-02-07' }
 const plan = genererPlan({ id: 'p', profil, objectif, vdot: 45, dateDepart: '2026-11-16' })
-const allures = calculerAllures(45)
 const seances = plan.semaines.flatMap((s) => s.seances)
 
 let n = 0
 function activite(date: string, km = 8, min = 48, rpe?: number, seanceId?: string): Activite {
   return { id: `a${n++}`, version: 2, date, source: 'manuel', distanceM: km * 1000, dureeS: min * 60, tours: [], commentaire: '', ...(rpe !== undefined ? { rpe } : {}), ...(seanceId ? { seanceId } : {}) }
 }
-
-describe('déroulé étape par étape', () => {
-  const fartlek = seances.find((s) => s.titre.startsWith('Fartlek 8 × 1 min'))!
-  const etapes = etapesDe(fartlek, allures)
-  it('développe chaque répétition et sa récupération', () => {
-    // Échauffement : 15 min + 4 lignes droites (4 efforts, 3 récupérations) ; corps : 8 efforts, 7 récupérations ; retour.
-    expect(etapes).toHaveLength(1 + 7 + 15 + 1)
-    const corps = etapes.filter((e) => e.partie === 'Séance')
-    expect(corps.filter((e) => e.genre === 'effort')).toHaveLength(8)
-    expect(corps.filter((e) => e.genre === 'recuperation')).toHaveLength(7)
-    expect(corps[0]).toMatchObject({ titre: 'Vite', repetition: '1 / 8', dureeS: 60 })
-    expect(corps[1]).toMatchObject({ titre: 'Récupération en trottinant', dureeS: 60 })
-    expect(corps.at(-1)!.repetition).toBe('8 / 8')
-  })
-  it('garde la durée totale de la séance', () => {
-    const total = etapes.reduce((s, e) => s + (e.dureeS ?? 0), 0)
-    expect(Math.round(total / 60)).toBe(fartlek.dureeMin)
-  })
-  it('affiche l’allure et la zone', () => {
-    expect(etapes[0]).toMatchObject({ partie: 'Échauffement', titre: 'Endurance', genre: 'facile' })
-    expect(etapes[0].detail).toMatch(/\d:\d\d à \d:\d\d\/km · zone 2/)
-    expect(etapes.find((e) => e.genre === 'effort' && e.partie === 'Séance')!.detail).toMatch(/^\d:\d\d\/km · zone 4$/)
-  })
-  it('ne donne pas d’allure à plat pour une côte', () => {
-    const cotes = seances.find((s) => s.type === 'cotes')!
-    const montee = etapesDe(cotes, allures).find((e) => e.partie === 'Séance' && e.genre === 'effort')!
-    expect(montee.detail).not.toMatch(/\/km/)
-    expect(montee.detail).toContain('Côte')
-  })
-  it('nomme les exercices de renforcement', () => {
-    const avecRenfo = seances.find((s) => s.titre.endsWith('+ renforcement'))!
-    const exercices = etapesDe(avecRenfo, allures).filter((e) => e.partie === 'Complément')
-    expect(exercices.length).toBeGreaterThan(3)
-    expect(exercices[0].genre).toBe('exercice')
-    expect(exercices[0].titre.length).toBeGreaterThan(5)
-  })
-  it('fonctionne pour un débutant sans allures', () => {
-    const debutant = genererPlan({ id: 'd', profil: { ...profil, niveau: 1 }, objectif: { ...objectif, type: 'premier5k', distanceM: 5000 }, vdot: null, dateDepart: '2026-11-16' })
-    const etapesDebutant = etapesDe(debutant.semaines[0].seances[0], null)
-    expect(etapesDebutant[0]).toMatchObject({ titre: 'Marche', dureeS: 300 })
-    expect(etapesDebutant.filter((e) => e.titre === 'Course lente')).toHaveLength(8)
-    expect(etapesDebutant.filter((e) => e.titre === 'Récupération en marchant')).toHaveLength(7)
-  })
-})
 
 describe('conseil de la séance', () => {
   const contexte: ContexteConseil = { phase: 'base', semaineAllegee: false, joursAvantCourse: 60, blessureRecente: false, ecartRpePrecedent: 0, dejaFaitesDuType: 3 }

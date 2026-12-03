@@ -15,8 +15,8 @@ import { ONGLETS, type Onglet } from './ui/onglets'
 function Interieur() {
   const { pret, erreur, profil } = useCoach()
   const [onglet, setOnglet] = useState<Onglet>('aujourdhui')
-  // Séance ouverte en plein écran : déroulé, ou saisie directe du ressenti.
-  const [enCours, setEnCours] = useState<{ seance: SeancePrevue; direct: boolean } | null>(null)
+  // Séance à remplir après la course, en plein écran.
+  const [aRemplir, setARemplir] = useState<SeancePrevue | null>(null)
   const [accueil, setAccueil] = useState(true)
 
   if (erreur) {
@@ -49,7 +49,7 @@ function Interieur() {
     )
   }
 
-  if (enCours) return <EcranSeance seance={enCours.seance} direct={enCours.direct} fermer={() => setEnCours(null)} />
+  if (aRemplir) return <EcranSeance seance={aRemplir} fermer={() => setARemplir(null)} />
 
   function aller(o: Onglet) {
     setOnglet(o)
@@ -59,7 +59,7 @@ function Interieur() {
   return (
     <>
       <main>
-        {onglet === 'aujourdhui' && <EcranAujourdhui aller={aller} lancer={(seance, direct) => setEnCours({ seance, direct })} />}
+        {onglet === 'aujourdhui' && <EcranAujourdhui aller={aller} remplir={setARemplir} />}
         {onglet === 'plan' && <EcranPlan />}
         {onglet === 'journal' && <EcranJournal />}
         {onglet === 'suivi' && <EcranSuivi />}

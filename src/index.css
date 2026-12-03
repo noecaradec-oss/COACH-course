@@ -768,7 +768,7 @@ details > summary {
   background: radial-gradient(circle at 35% 35%, #ffe08a, var(--or));
 }
 
-/* ── Séance en cours : lisible en plein soleil ──
+/* ── Saisie après la séance : lisible en plein soleil ──
    Noir sur blanc quel que soit le thème, contraste maximal, très gros
    caractères, aucune couleur porteuse de sens à elle seule. */
 .soleil {
@@ -783,10 +783,6 @@ details > summary {
   overflow-y: auto;
 }
 
-.soleil-effort {
-  background: #000;
-  color: #fff;
-}
 
 .soleil-tete {
   display: grid;
@@ -818,19 +814,7 @@ details > summary {
   cursor: pointer;
 }
 
-.soleil-progression {
-  height: 10px;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 4px 0 0;
-}
 
-.soleil-progression span {
-  display: block;
-  height: 100%;
-  background: currentColor;
-}
 
 .soleil-centre {
   flex: 1;
@@ -853,10 +837,6 @@ details > summary {
   line-height: 1.15;
 }
 
-.soleil-repetition {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
 
 .soleil-mesure {
   font-size: clamp(4.5rem, 26vw, 7.5rem);
@@ -878,12 +858,6 @@ details > summary {
   line-height: 1.3;
 }
 
-.soleil-suite {
-  text-align: center;
-  font-size: 1.05rem;
-  font-weight: 600;
-  margin: 0 0 12px;
-}
 
 .soleil-boutons {
   display: grid;
@@ -909,11 +883,6 @@ details > summary {
   border-color: #000;
 }
 
-.soleil-effort .soleil-bouton-plein {
-  background: #fff;
-  color: #000;
-  border-color: #fff;
-}
 
 .soleil-bouton:disabled {
   opacity: 0.35;
@@ -959,16 +928,7 @@ details > summary {
   color: #fff;
 }
 
-.soleil-ajuster {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 14px;
-}
 
-.soleil-ajuster summary {
-  padding: 10px 0;
-  min-height: 44px;
-}
 
 .soleil input:not([type='range']) {
   background: #fff;
@@ -976,9 +936,6 @@ details > summary {
   border: 2px solid #000;
 }
 
-.soleil .champ-libelle {
-  color: #000;
-}
 
 .soleil-serie {
   font-size: 1.2rem;
@@ -1244,4 +1201,48 @@ details > summary {
   background: var(--erreur-fond);
   color: var(--erreur-texte);
   font-size: 0.8rem;
+}
+
+.soleil-fait {
+  margin-top: 8px;
+}
+
+.soleil-fait .soleil-question {
+  font-size: 1.2rem;
+  margin: 0 0 8px;
+}
+
+.soleil-champs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.soleil-champs label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.soleil-champs input {
+  font-size: 1.3rem;
+  font-weight: 700;
+  min-height: 52px;
+}
+
+.soleil-note {
+  font-size: 0.9rem;
+  margin: 6px 0 0;
+}
+
+.soleil-mesure-rpe {
+  font-size: clamp(3.5rem, 18vw, 5.5rem);
+}
+
+.soleil-erreur {
+  font-weight: 700;
+  border: 2px solid #000;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
 }

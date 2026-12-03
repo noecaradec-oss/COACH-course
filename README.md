@@ -16,8 +16,8 @@ npm run build    # version à publier (dossier dist/)
 
 1. **Questionnaire** : 25 questions au plus, une par écran. Il en sort un niveau, un VDOT estimé, un volume de départ et les jours d'entraînement, avec un conseil de consulter en cas de blessure récente ou de signal de santé.
 2. **Plan** : phases foncier / spécifique / affûtage, jusqu'à 24 semaines, construit en piochant dans une base de 186 séances. Il se réajuste, sur proposition, d'après les séances manquées et le ressenti réel.
-3. **Séance du jour** : une touche pour commencer, déroulé étape par étape lisible en plein soleil, compte à rebours, conseil adapté.
-4. **Ressenti** : de 1 à 10, en deux touches, puis badges et série de semaines.
+3. **Séance du jour** : son contenu, ses allures et un conseil adapté. Pas de chrono pendant la course.
+4. **Après la séance** : une touche, « J'ai fait ma séance », puis distance, durée (préremplies) et ressenti de 1 à 10 ; badges et série de semaines.
 5. **Journal** : import de fichiers .fit (SDK officiel Garmin) ou saisie.
 6. **Tableau de bord** : volume, charge, répartition des intensités, ressenti prévu et réel, évolution du niveau, régularité. Export CSV et PDF, prévu et réalisé côte à côte.
 

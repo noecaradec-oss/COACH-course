@@ -43,7 +43,7 @@ function Motivation() {
   )
 }
 
-function CarteSeance({ seance, lancer }: { seance: SeancePrevue; lancer: (seance: SeancePrevue, direct: boolean) => void }) {
+function CarteSeance({ seance, remplir }: { seance: SeancePrevue; remplir: (seance: SeancePrevue) => void }) {
   const { plan, profil, objectif, allures, fcMax, donnees } = useCoach()
   const [detail, setDetail] = useState(false)
   if (!plan || !profil) return null
@@ -65,13 +65,10 @@ function CarteSeance({ seance, lancer }: { seance: SeancePrevue; lancer: (seance
         <strong>Le conseil du jour.</strong> {conseil}
       </p>
       {zones && seance.categorie === 'facile' && seance.type !== 'marcheCourse' && <p className="aide">Repère cardiaque : restez sous {zones[1].max} battements par minute.</p>}
-      <button type="button" className="bouton bouton-principal bouton-grand" onClick={() => lancer(seance, false)}>
-        Commencer la séance
+      <button type="button" className="bouton bouton-principal bouton-grand" onClick={() => remplir(seance)}>
+        J’ai fait ma séance
       </button>
       <div className="boutons boutons-secondaires">
-        <button type="button" className="bouton" onClick={() => lancer(seance, true)}>
-          Déjà faite : noter mon ressenti
-        </button>
         <button type="button" className="bouton" aria-expanded={detail} onClick={() => setDetail(!detail)}>
           {detail ? 'Masquer le détail' : 'Voir le détail'}
         </button>
@@ -134,7 +131,7 @@ function PropositionAjustement() {
   )
 }
 
-export function EcranAujourdhui({ aller, lancer }: { aller: (o: Onglet) => void; lancer: (seance: SeancePrevue, direct: boolean) => void }) {
+export function EcranAujourdhui({ aller, remplir }: { aller: (o: Onglet) => void; remplir: (seance: SeancePrevue) => void }) {
   const { profil, evaluation, objectif, plan, allures, donnees, jour } = useCoach()
   const seance = seanceDuJour(plan, jour, donnees.activites)
   // Une sortie notée aujourd'hui compte, même hors plan.
@@ -150,7 +147,7 @@ export function EcranAujourdhui({ aller, lancer }: { aller: (o: Onglet) => void;
       <p className="surtitre">{formaterDate(jour)}</p>
       <h1>{profil?.prenom ? `Bonjour ${profil.prenom}` : 'Bonjour'}</h1>
 
-      {seance && <CarteSeance seance={seance} lancer={lancer} />}
+      {seance && <CarteSeance seance={seance} remplir={remplir} />}
 
       {!plan && (
         <Carte titre={evaluation ? 'Choisissez un objectif' : 'Il manque votre niveau'}>
