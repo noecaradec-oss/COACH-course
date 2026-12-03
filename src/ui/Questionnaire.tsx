@@ -1,11 +1,11 @@
 // Premier entretien : une question par écran, barre de progression, puis le
 // bilan (niveau, VMA, volume de départ, jours) et les conseils de prudence.
 
-import { type FormEvent, useMemo, useState } from 'react'
-import { NOMS_JOURS, ajouterJours, formaterDate } from '../domaine/dates'
+import { type FormEvent, useMemo, useRef, useState } from 'react'
+import { NOMS_JOURS, formaterDate } from '../domaine/dates'
 import { formaterDuree, lireDuree } from '../domaine/format'
 import type { JourSemaine } from '../domaine/modele'
-import { SEMAINES_MAX } from '../domaine/plan'
+import { SEMAINES_MAX, dateConseilleeObjectif, dateLimiteObjectif } from '../domaine/plan'
 import { type Option, type Question, type Reponses, type ResultatQuestionnaire, calculerProfil, estRepondue, questionsVisibles } from '../domaine/questionnaire'
 import { Message } from './composants'
 import { nouvelId, useCoach } from './Etat'
@@ -40,8 +40,10 @@ function lire(q: Question, texte: string, jour: string): { valeur: unknown } | {
   }
   if (s.genre === 'date') {
     if (propre < jour) return { erreur: 'Cette date est déjà passée.' }
-    const limite = ajouterJours(jour, SEMAINES_MAX * 7 - 7)
-    if (propre > limite) return { erreur: `Le plan couvre ${SEMAINES_MAX} semaines au plus : choisissez une date avant le ${formaterDate(limite, false)}, ou un objectif intermédiaire.` }
+    const limite = dateLimiteObjectif(jour)
+    if (propre > limite) {
+      return { erreur: `Un plan couvre ${SEMAINES_MAX} semaines au plus : choisissez une course au plus tard le ${formaterDate(limite)} ${limite.slice(0, 4)}. Pour une course plus lointaine, visez d’abord une course intermédiaire.` }
+    }
     return { valeur: propre }
   }
   return { valeur: propre }
@@ -148,6 +150,7 @@ export function Questionnaire({ depart, terminer }: { depart: Reponses; terminer
   const [brouillon, setBrouillon] = useState<string | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [resultat, setResultat] = useState<ResultatQuestionnaire | null>(null)
+  const champDate = useRef<HTMLInputElement>(null)
 
   const questions = useMemo(() => questionsVisibles(reponses), [reponses])
   const question = questions[Math.min(rang, questions.length - 1)]
@@ -187,6 +190,8 @@ export function Questionnaire({ depart, terminer }: { depart: Reponses; terminer
 
   function continuer(e: FormEvent) {
     e.preventDefault()
+    // Date à moitié saisie (sans l'année, par exemple) : le champ paraît vide, on le dit clairement.
+    if (saisie.genre === 'date' && champDate.current?.validity.badInput) return setErreur('Date incomplète : indiquez le jour, le mois et l’année.')
     if (saisie.genre === 'texte' || saisie.genre === 'nombre' || saisie.genre === 'duree' || saisie.genre === 'date') {
       const lu = lire(question, texte, jour)
       if ('erreur' in lu) return setErreur(lu.erreur)
@@ -210,9 +215,16 @@ export function Questionnaire({ depart, terminer }: { depart: Reponses; terminer
       <p className="surtitre">
         {question.theme} · question {numero} sur {questions.length}
       </p>
-      <form onSubmit={continuer} className="formulaire">
+      {/* noValidate : les contrôles du navigateur bloqueraient l'envoi sans message visible ; l'appli affiche les siens. */}
+      <form onSubmit={continuer} className="formulaire" noValidate>
         <h1 id="q-titre">{question.titre}</h1>
-        {question.aide && <p className="aide">{question.aide}</p>}
+        {saisie.genre === 'date' ? (
+          <p className="aide">
+            Au plus tard le {formaterDate(dateLimiteObjectif(jour))} {dateLimiteObjectif(jour).slice(0, 4)} : un plan couvre {SEMAINES_MAX} semaines au plus. Idéalement à partir du {formaterDate(dateConseilleeObjectif(jour))}, pour avoir 6 semaines de préparation. Pour un premier 5 km, comptez 8 à 10 semaines.
+          </p>
+        ) : (
+          question.aide && <p className="aide">{question.aide}</p>
+        )}
 
         {(saisie.genre === 'texte' || saisie.genre === 'duree') && (
           <input key={question.champ} aria-labelledby="q-titre" className="q-champ" value={texte} onChange={(e) => setBrouillon(e.target.value)} placeholder={saisie.genre === 'duree' ? saisie.exemple : ''} autoFocus />
@@ -223,7 +235,7 @@ export function Questionnaire({ depart, terminer }: { depart: Reponses; terminer
             {saisie.unite && <span>{saisie.unite}</span>}
           </div>
         )}
-        {saisie.genre === 'date' && <input key={question.champ} aria-labelledby="q-titre" className="q-champ" type="date" min={jour} value={texte} onChange={(e) => setBrouillon(e.target.value)} />}
+        {saisie.genre === 'date' && <input key={question.champ} ref={champDate} aria-labelledby="q-titre" className="q-champ" type="date" min={jour} max={dateLimiteObjectif(jour)} value={texte} onChange={(e) => setBrouillon(e.target.value)} />}
         {saisie.genre === 'choix' && <Choix options={saisie.options} valeur={valeur} choisir={repondre} />}
         {saisie.genre === 'multi' && (
           <div className="q-options">

@@ -2,7 +2,7 @@ import { type FormEvent, useMemo, useState } from 'react'
 import { ajouterJours, formaterDate, joursEntre } from '../domaine/dates'
 import { formaterDuree, lireDuree } from '../domaine/format'
 import { type Objectif, type TypeObjectif, VERSION_DONNEES } from '../domaine/modele'
-import { distanceEffort } from '../domaine/plan'
+import { dateLimiteObjectif, distanceEffort } from '../domaine/plan'
 import { predireRiegel } from '../domaine/prediction'
 import { calculerVdot, evaluerRealisme, predireTemps } from '../domaine/vdot'
 import { Carte, Champ, LigneSeance, Message } from './composants'
@@ -106,8 +106,8 @@ function FormulaireObjectif({ fermer }: { fermer?: () => void }) {
         </div>
       )}
       <div className="deux-colonnes">
-        <Champ libelle="Date de la course">
-          <input type="date" value={date} min={jour} onChange={(e) => setDate(e.target.value)} required />
+        <Champ libelle="Date de la course" aide={`Au plus tard le ${formaterDate(dateLimiteObjectif(jour), false)} ${dateLimiteObjectif(jour).slice(0, 4)} (24 semaines).`}>
+          <input type="date" value={date} min={jour} max={dateLimiteObjectif(jour)} onChange={(e) => setDate(e.target.value)} required />
         </Champ>
         {type !== 'premier5k' && (
           <Champ libelle="Temps visé" aide="Facultatif.">

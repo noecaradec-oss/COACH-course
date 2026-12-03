@@ -6,6 +6,8 @@ import {
   choisirFiche,
   composerSemaine,
   cycleAllegee,
+  dateConseilleeObjectif,
+  dateLimiteObjectif,
   decouperPhases,
   distanceEffort,
   etapeDebutant,
@@ -416,6 +418,16 @@ describe('cas particuliers', () => {
     expect(() => genererPlan({ id: 'p', profil, objectif: { ...dixKm, date: '2026-11-01' }, vdot: 45, dateDepart: LUNDI })).toThrow()
     expect(() => genererPlan({ id: 'p', profil, objectif: { ...dixKm, date: ajouterJours(LUNDI, 24 * 7) }, vdot: 45, dateDepart: LUNDI })).toThrow(/24 semaines/)
     expect(() => genererPlan({ id: 'p', profil, objectif: { ...dixKm, date: ajouterJours(LUNDI, 24 * 7 - 1) }, vdot: 45, dateDepart: LUNDI })).not.toThrow()
+  })
+  it('donne les dates limites d’un objectif, avec le même décompte que le plan', () => {
+    // Jeudi 3 décembre 2026 : la semaine en cours compte, la 24e finit le dimanche 16 mai 2027.
+    expect(dateLimiteObjectif('2026-12-03')).toBe('2027-05-16')
+    expect(dateConseilleeObjectif('2026-12-03')).toBe('2027-01-10')
+    expect(() => genererPlan({ id: 'p', profil, objectif: { ...dixKm, date: dateLimiteObjectif('2026-12-03') }, vdot: 45, dateDepart: '2026-12-03' })).not.toThrow()
+    expect(() => genererPlan({ id: 'p', profil, objectif: { ...dixKm, date: '2027-05-17' }, vdot: 45, dateDepart: '2026-12-03' })).toThrow(/24 semaines/)
+    const plan = genererPlan({ id: 'p', profil, objectif: { ...dixKm, date: dateConseilleeObjectif('2026-12-03') }, vdot: 45, dateDepart: '2026-12-03' })
+    expect(plan.semaines).toHaveLength(6)
+    expect(plan.avertissements.join(' ')).not.toContain('Moins de 6 semaines')
   })
   it('prévient sous 6 semaines, sans refuser', () => {
     const plan = genererPlan({ id: 'p', profil, objectif: { ...dixKm, date: ajouterJours(LUNDI, 20) }, vdot: 45, dateDepart: LUNDI })

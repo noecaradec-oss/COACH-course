@@ -185,7 +185,8 @@ export const QUESTIONS: Question[] = [
     champ: 'dateCourse',
     theme: 'Objectif',
     titre: 'À quelle date ?',
-    aide: 'Entre 6 et 24 semaines, le plan est complet. Pour un premier 5 km, comptez 8 à 10 semaines.',
+    // L'écran remplace cette aide par les dates limites calculées à partir du jour.
+    aide: 'Entre 6 et 24 semaines. Pour un premier 5 km, comptez 8 à 10 semaines.',
     saisie: { genre: 'date' },
     secondes: 12,
   },

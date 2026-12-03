@@ -68,6 +68,20 @@ export const SEMAINES_MAX = 24
 export const SEMAINES_MIN_CONSEILLE = 6
 
 /**
+ * Date de course la plus lointaine qu'un plan peut couvrir à partir de
+ * `jour` : le dimanche de la 24e semaine, la semaine en cours comptant pour
+ * la première (même décompte que genererPlan).
+ */
+export function dateLimiteObjectif(jour: DateIso): DateIso {
+  return ajouterJours(lundiDe(jour), SEMAINES_MAX * 7 - 1)
+}
+
+/** Première date de course qui laisse les 6 semaines de préparation conseillées. */
+export function dateConseilleeObjectif(jour: DateIso): DateIso {
+  return ajouterJours(lundiDe(jour), SEMAINES_MIN_CONSEILLE * 7 - 1)
+}
+
+/**
  * Découpe la préparation en phases : base, spécifique, affûtage.
  *
  * - Ordre général → spécifique → affûtage : Bompa & Buzzichelli (2018),
